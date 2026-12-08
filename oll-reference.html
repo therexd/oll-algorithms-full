@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OLL Algorithm Reference – all 57 cases</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f1ec;--fg:#1c1b22;--mut:#6b6a74;--card:#fff;--line:#d9d6cd;--acc:#2a4bd7;--accfg:#fff;--yel:#f2c200;--gry:#c9c6bd;--gb:#8b8a93;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15151a;--fg:#eeeef2;--mut:#9b9aa6;--card:#202027;--line:#33333d;--acc:#7f98ff;--accfg:#10101a;--yel:#f7cf2a;--gry:#3a3a44;--gb:#6a6a78}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Trebuchet MS",Verdana,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font:700 28px/1.15 Georgia,"Times New Roman",serif;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:16px}
+input[type=search]{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.chip{font:inherit;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+#prog{margin-left:auto;color:var(--mut);font-size:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{display:flex;gap:14px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;align-items:flex-start}
+.card.L{border-color:var(--acc)}
+.card svg{flex:none;width:84px;height:84px}
+.b{min-width:0;flex:1}
+.t{display:flex;align-items:baseline;gap:8px}
+.n{font:700 22px Georgia,serif}
+.nm{color:var(--mut);font-size:13px}
+.g{margin-left:auto;color:var(--mut);font-size:12px}
+.a{font:600 15px/1.5 Consolas,Menlo,"Courier New",monospace;margin:6px 0 8px;word-spacing:2px;overflow-wrap:anywhere}
+.r{display:flex;gap:6px}
+.r button{font:inherit;font-size:13px;padding:4px 10px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.r button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+#none{display:none;color:var(--mut);text-align:center;padding:40px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>OLL algorithm reference</h1>
+<p class="sub">All 57 cases with one well-known algorithm each. Works offline. Diagrams show the top face (yellow = oriented) and the side stickers of the top layer.</p>
+<div class="bar">
+<input type="search" id="q" placeholder="Search by case number, name or moves" aria-label="Search">
+<div class="chips" id="chips"></div>
+</div>
+<div id="grid"></div>
+<div id="none">No cases match.</div>
+</div>
+<script>
+const ALGS={
+1:"R U2 R2 F R F' U2 R' F R F'",
+2:"F R U R' U' F' f R U R' U' f'",
+3:"f R U R' U' f' U' F R U R' U' F'",
+4:"f R U R' U' f' U F R U R' U' F'",
+5:"r' U2 R U R' U r",
+6:"r U2 R' U' R U' r'",
+7:"r U R' U R U2 r'",
+8:"r' U' R U' R' U2 r",
+9:"R U R' U' R' F R2 U R' U' F'",
+10:"R U R' U R' F R F' R U2 R'",
+11:"r U R' U R' F R F' R U2 r'",
+12:"F R U R' U' F' U F R U R' U' F'",
+13:"F U R U2 R' U' R U R' F'",
+14:"R' F R U R' F' R F U' F'",
+15:"r' U' r R' U' R U r' U r",
+16:"r U r' R U R' U' r U' r'",
+17:"R U R' U R' F R F' U2 R' F R F'",
+18:"r U R' U R U2 r2 U' R U' R' U2 r",
+19:"M U R U R' U' M' R' F R F'",
+20:"M U R U R' U' M2 U R U' r'",
+21:"R U2 R' U' R U R' U' R U' R'",
+22:"R U2 R2 U' R2 U' R2 U2 R",
+23:"R2 D R' U2 R D' R' U2 R'",
+24:"r U R' U' r' F R F'",
+25:"F' r U R' U' r' F R",
+26:"R U2 R' U' R U' R'",
+27:"R U R' U R U2 R'",
+28:"r U R' U' r' R U R U' R'",
+29:"R U R' U' R U' R' F' U' F R U R'",
+30:"F R' F R2 U' R' U' R U R' F2",
+31:"R' U' F U R U' R' F' R",
+32:"R U B' U' R' U R B R'",
+33:"R U R' U' R' F R F'",
+34:"R U R2 U' R' F R U R U' F'",
+35:"R U2 R2 F R F' R U2 R'",
+36:"L' U' L U' L' U L U L F' L' F",
+37:"F R' F' R U R U' R'",
+38:"R U R' U R U' R' U' R' F R F'",
+39:"L F' L' U' L U F U' L'",
+40:"R' F R U R' U' F' U R",
+41:"R U R' U R U2 R' F R U R' U' F'",
+42:"R' U' R U' R' U2 R F R U R' U' F'",
+43:"R' U' F' U F R",
+44:"f R U R' U' f'",
+45:"F R U R' U' F'",
+46:"R' U' R' F R F' U R",
+47:"R' U' R' F R F' R' F R F' U R",
+48:"F R U R' U' R U R' U' F'",
+49:"r U' r2 U r2 U r2 U' r",
+50:"r' U r2 U' r2 U' r2 U r'",
+51:"f R U R' U' R U R' U' f'",
+52:"R U R' U R U' B U' B' R'",
+53:"r' U' R U' R' U R U' R' U2 r",
+54:"r U R' U R U' R' U R U2 r'",
+55:"R U2 R2 U' R U' R' U2 F R F'",
+56:"F R U R' U' R F' r U R' U' r'",
+57:"R U R' U' M' U R U' r'"};
+const NAMES={21:"H",22:"Pi",23:"U",24:"T",25:"L",26:"Anti-Sune",27:"Sune",28:"Stealth"};
+const DIRS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+function rot(v,a,s){let [x,y,z]=v;for(let i=0;i<(s>0?1:3);i++){if(a==0)[y,z]=[-z,y];else if(a==1)[x,z]=[z,-x];else[x,y]=[-y,x];}return [x,y,z]}
+function solved(){const c=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const p=[x,y,z];const s=[];DIRS.forEach((d,i)=>{if(p[0]*d[0]+p[1]*d[1]+p[2]*d[2]===1)s.push({d:d.slice(),c:i})});c.push({p,s})}return c}
+const MV={R:[0,-1,p=>p[0]==1],L:[0,1,p=>p[0]==-1],U:[1,-1,p=>p[1]==1],D:[1,1,p=>p[1]==-1],F:[2,-1,p=>p[2]==1],B:[2,1,p=>p[2]==-1],
+r:[0,-1,p=>p[0]>=0],l:[0,1,p=>p[0]<=0],u:[1,-1,p=>p[1]>=0],d:[1,1,p=>p[1]<=0],f:[2,-1,p=>p[2]>=0],b:[2,1,p=>p[2]<=0],
+M:[0,1,p=>p[0]==0],E:[1,1,p=>p[1]==0],S:[2,-1,p=>p[2]==0],x:[0,-1,p=>true],y:[1,-1,p=>true],z:[2,-1,p=>true]};
+function apply(c,alg){alg.trim().split(/\s+/).forEach(t=>{const m=MV[t[0]];if(!m)throw new Error("bad move "+t);
+ let n=t.endsWith("2")?2:1,s=t.endsWith("'")?-m[1]:m[1];
+ for(let k=0;k<n;k++)c.forEach(q=>{if(m[2](q.p)){q.p=rot(q.p,m[0],s);q.s.forEach(st=>st.d=rot(st.d,m[0],s))}})});return c}
+function inv(alg){return alg.trim().split(/\s+/).reverse().map(t=>t.endsWith("2")?t:t.endsWith("'")?t.slice(0,-1):t+"'").join(" ")}
+function pattern(c){
+ const g=(x,z)=>c.find(q=>q.p[1]==1&&q.p[0]==x&&q.p[2]==z);
+ const yel=(q,d)=>{const s=q.s.find(s=>s.d.join()==d.join());return !!s&&s.c==2};
+ const top=[],back=[],front=[],left=[],right=[];
+ for(let z=-1;z<=1;z++){top.push([]);for(let x=-1;x<=1;x++){const q=g(x,z);top[z+1].push(yel(q,[0,1,0]));}}
+ for(let x=-1;x<=1;x++){back.push(yel(g(x,-1),[0,0,-1]));front.push(yel(g(x,1),[0,0,1]));}
+ for(let z=-1;z<=1;z++){left.push(yel(g(-1,z),[-1,0,0]));right.push(yel(g(1,z),[1,0,0]));}
+ return {top,back,front,left,right};
+}
+function key(p){return JSON.stringify(p)}
+function caseState(n){return apply(solved(),inv(ALGS[n]))}
+function group(p){const e=[p.top[0][1],p.top[1][2],p.top[2][1],p.top[1][0]];const k=e.filter(Boolean).length;
+ if(k==0)return"Dot";if(k==4)return"Cross";if(k==2)return(e[0]&&e[2])||(e[1]&&e[3])?"Line":"L-shape";return"?"}
+
+const SHOW=s=>s.replace(/'/g,"\u2032");
+let learned={};try{learned=JSON.parse(localStorage.getItem("oll-learned")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("oll-learned",JSON.stringify(learned))}catch(e){}};
+function svg(p){
+ const c=18,o=9,Y="var(--yel)",G="var(--gry)",f=v=>v?Y:G;let s='<svg viewBox="0 0 72 72" aria-hidden="true">';
+ for(let r=0;r<3;r++)for(let k=0;k<3;k++)s+=`<rect x="${o+k*c}" y="${o+r*c}" width="16" height="16" rx="3" fill="${f(p.top[r][k])}"/>`;
+ for(let k=0;k<3;k++){
+  s+=`<rect x="${o+k*c}" y="2" width="16" height="5" rx="2" fill="${f(p.back[k])}"/>`;
+  s+=`<rect x="${o+k*c}" y="65" width="16" height="5" rx="2" fill="${f(p.front[k])}"/>`;
+  s+=`<rect x="2" y="${o+k*c}" width="5" height="16" rx="2" fill="${f(p.left[k])}"/>`;
+  s+=`<rect x="65" y="${o+k*c}" width="5" height="16" rx="2" fill="${f(p.right[k])}"/>`;
+ }
+ return s+"</svg>";
+}
+const cases=Object.keys(ALGS).map(Number).sort((a,b)=>a-b).map(n=>{const p=pattern(caseState(n));return{n,alg:ALGS[n],name:NAMES[n]||"",g:group(p),svg:svg(p)}});
+const grid=document.getElementById("grid"),q=document.getElementById("q"),none=document.getElementById("none");
+let filt="All";
+const FILTERS=["All","Dot","Line","L-shape","Cross","To learn","Learned"];
+const chips=document.getElementById("chips");
+FILTERS.forEach(f=>{const b=document.createElement("button");b.className="chip";b.textContent=f;b.onclick=()=>{filt=f;draw()};chips.appendChild(b)});
+const prog=document.createElement("span");prog.id="prog";chips.appendChild(prog);
+function draw(){
+ [...chips.querySelectorAll(".chip")].forEach(b=>b.setAttribute("aria-pressed",b.textContent===filt));
+ const t=q.value.trim().toLowerCase().replace(/\u2032/g,"'");
+ grid.innerHTML="";let shown=0;
+ cases.forEach(c=>{
+  if(filt==="Learned"&&!learned[c.n])return;
+  if(filt==="To learn"&&learned[c.n])return;
+  if(["Dot","Line","L-shape","Cross"].includes(filt)&&c.g!==filt)return;
+  if(t&&!(("oll "+c.n+" "+c.name+" "+c.alg).toLowerCase().includes(t)||String(c.n)===t))return;
+  shown++;
+  const d=document.createElement("div");d.className="card"+(learned[c.n]?" L":"");
+  d.innerHTML=c.svg+`<div class="b"><div class="t"><span class="n">${c.n}</span><span class="nm">${c.name}</span><span class="g">${c.g}</span></div><div class="a">${SHOW(c.alg)}</div><div class="r"><button class="cp">Copy</button><button class="lr" aria-pressed="${!!learned[c.n]}">${learned[c.n]?"Learned":"Mark learned"}</button></div></div>`;
+  d.querySelector(".cp").onclick=e=>{const b=e.target;const done=()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)};
+   try{navigator.clipboard.writeText(c.alg).then(done,()=>{})}catch(x){}};
+  d.querySelector(".lr").onclick=()=>{learned[c.n]=!learned[c.n];if(!learned[c.n])delete learned[c.n];save();draw()};
+  grid.appendChild(d);
+ });
+ none.style.display=shown?"none":"block";
+ prog.textContent=Object.keys(learned).length+" of 57 learned";
+}
+q.oninput=draw;draw();
+</script>
+</body>
+</html>
